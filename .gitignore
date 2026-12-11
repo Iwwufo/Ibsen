@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+data/
+works/
+eval_results.txt
+*.ipynb
+.env
