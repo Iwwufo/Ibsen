@@ -1,0 +1,36 @@
+NAMES = {
+    "dh": {
+        "HELMER": {"NO": ["Helmer", "Torvald"], "EN": ["Helmer", "Torvald"]},
+        "NORA": {"NO": ["Nora"], "EN": ["Nora"]},
+        "RANK": {"NO": ["Rank"], "EN": ["Rank"]},
+        "FRULINDE": {"NO": ["Linde", "Kristine"], "EN": ["Linden", "Christina"]},
+        "KROGSTAD": {"NO": ["Krogstad", "Nils"], "EN": ["Krogstad", "Nils"]},
+        "BARNEPIGEN": {"NO": ["Anne-Marie"], "EN": ["Anna"]},
+        "STUEPIGEN": {"NO": ["Helene"], "EN": ["Ellen"]},
+    },
+    "gh": {
+        "FRUALVING": {"NO": ["Helene", "fru Alving"], "EN": ["Helen", "Mrs. Alving", "Mrs Alving", "Fru Alving", "Frue Alving"]},
+        "OSVALD": {"NO": ["Osvald"], "EN": ["Oswald"]},
+        "MANDERS": {"NO": ["Manders"], "EN": ["Manders"]},
+        "ENGSTRAND": {"NO": ["Jakob", "snedker Engstrand"], "EN": ["Jacob", "carpenter Engstrand"]},
+        "REGINE": {"NO": ["Regine"], "EN": ["Regina"]},
+    },
+    "hg": {
+        "TESMAN": {"NO": ["Jørgen"], "EN": ["George"]},
+        "HEDDA": {"NO": ["Hedda"], "EN": ["Hedda"]},
+        "FRØKENTESMAN": {"NO": ["Juliane", "tante Julle"], "EN": ["Juliana", "Aunt Julia"]},
+        "FRUELVSTED": {"NO": ["Thea", "fru Elvsted"], "EN": ["Thea", "Mrs. Elvsted"]},
+        "BRACK": {"NO": ["Brack", "assessoren", "assessor"], "EN": ["Brack"]},
+        "LØVBORG": {"NO": ["Løvborg", "Ejlert"], "EN": ["Lovborg", "Eilert"]},
+        "BERTE": {"NO": ["Berte"], "EN": ["Berta", "Berte"]},
+    },
+    "bs": {
+        "SOLNESS": {"NO": ["Halvard", "bygmester Solness"], "EN": ["Halvard", "Mr. Solness"]},
+        "FRUSOLNESS": {"NO": ["Aline", "fru Solness"], "EN": ["Aline", "Mrs. Solness"]},
+        "HERDAL": {"NO": ["Herdal"], "EN": ["Herdal"]},
+        "BROVIK": {"NO": ["Knut"], "EN": ["Knut"]},
+        "RAGNAR": {"NO": ["Ragnar"], "EN": ["Ragnar"]},
+        "KAJA": {"NO": ["Kaja", "Fosli"], "EN": ["Kaia", "Fosli"]},
+        "HILDE": {"NO": ["Hilde"], "EN": ["Hilda"]},
+    },
+}

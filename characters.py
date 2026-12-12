@@ -1,65 +1,41 @@
-import json
 import re
-from collections import Counter
-
-from utils import CHAR_MAP, SCRIPTS, cite_id, load_json
-
-NAMES = {
-    "HELMER": {"NO": ["Helmer", "Torvald"], "EN": ["Helmer", "Torvald"]},
-    "NORA": {"NO": ["Nora"], "EN": ["Nora"]},
-    "RANK": {"NO": ["Rank"], "EN": ["Rank"]},
-    "FRULINDE": {"NO": ["Linde", "Kristine"], "EN": ["Linden", "Christina"]},
-    "KROGSTAD": {"NO": ["Krogstad", "Nils"], "EN": ["Krogstad", "Nils"]},
-    "BARNEPIGEN": {"NO": ["Anne-Marie"], "EN": ["Anna"]},
-    "STUEPIGEN": {"NO": ["Helene"], "EN": ["Ellen"]},
+from corpus import load_speeches
+from names import NAMES
+from plays import PLAYS
+from utils_play import load_json,  cite_id, normalize
+TITLE_WORDS= {
+    "dh": ["dukkehjem", "doll's", "house"],
+    "gh": ["gengangere", "ghosts"],
+    "hg": ["hedda", "gabler"],
+    "bs": ["bygmester", "master builder"],
 }
 
 
-def index_by_id(items):
-    return {c["id"]: c for c in items}
-
-
-def ordered(lang):
-    return sorted(SCRIPTS[lang], key=lambda s: (int(s["act"]), s["idx"]))
-
-
-def speech_stats(lang, speaker_id):
-    speeches = [s for s in ordered(lang) if s["who"] == speaker_id]
-    per_act = Counter(s["act"] for s in speeches)
-    first = cite_id(lang, speeches[0]) if speeches else None
-    return dict(per_act), first
-
-
-def first_mention(lang, id_no, speaker_id):
-    names = NAMES.get(id_no, {}).get(lang)
-    if not names:
-        return None
-    pattern = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in names) + r")s?\b")
-    for s in ordered(lang):
-        if s["who"] != speaker_id and pattern.search(s["text"]):
-            return cite_id(lang, s)
-    return None
-
-
 ALIASES = {}
-for _id, _langs in NAMES.items():
-    for _names in _langs.values():
-        for _n in _names:
-            ALIASES[_n.lower()] = _id
+for code,chars in NAMES.items():
+    for cid,langs in chars.items():
+        for names in langs.values():
+            for n in names:
+                ALIASES.setdefault(n.lower(), set()).add((code,cid))
 
 SPEECH_BY_CITE = {}
-for _lang in ("NO", "EN"):
-    for _s in SCRIPTS[_lang]:
-        SPEECH_BY_CITE[cite_id(_lang, _s)] = _s
-
+for (code,lang,act,idx),s in load_speeches().items():
+    SPEECH_BY_CITE[cite_id(code, lang.upper(), s)] = s
 
 def find_characters(question):
-    words = set(re.findall(r"[\w-]+", question.lower()))
-    return sorted({ALIASES[w] for w in words if w in ALIASES})
+    q = " " + re.sub(r"[^\w\s]", " ", question.lower()) + " "
+    q = re.sub(r"\s+", " ", q)
+    found = set()
+    for alias, ids in ALIASES.items():
+        a = re.sub(r"[^\w\s]", " ", alias.lower())
+        a = re.sub(r"\s+", " ", a).strip()
+        if f" {a} " in q:
+            found |= ids
+    return sorted(found)
 
 
-def load_cards(path="data/characters.json"):
-    return load_json(path)
+def load_cards():
+    return {code:load_json(f"data/{code}/characters.json") for code in PLAYS}
 
 
 def speech_line(cite):
@@ -67,69 +43,44 @@ def speech_line(cite):
     return f"[{cite}] {s['who']}: {s['text']}"
 
 
-def card_context(ids, cards):
+def card_context(found, cards):
     blocks = []
-    for cid in ids:
-        c = cards[cid]
-        lines = [f"CHARACTER: {cid}"]
+    for code,cid in found:
+        c = cards[code][cid]
+        lines = [f"CHARACTER: {cid} ({code})"]
         for key in ("no", "en"):
             part = c[key]
-            desc = part["desc"] or "(no description in the cast list)"
-            lines.append(f"[{part['cite']}] {part['role']}: {desc}")
+            desc = part.get("desc_src", part["desc"]) or "(no description in the cast list)"
+            role = part.get("role_src", part["role"])
+            lines.append(f"[{part['cite']}] (cast list) {role}: {desc}")
         for lang in ("NO", "EN"):
             acts = c["speeches_per_act"][lang]
             counts = ", ".join(f"act {a}: {n}" for a, n in sorted(acts.items()))
             lines.append(f"Speeches per act ({lang}): {counts}")
         lines.append("First speaks in:")
         for lang in ("NO", "EN"):
+            note = c["first_speech_note"][lang]
+            if note:
+                lines.append(f"NOTE ({lang}): {note[:200]}")
+        for lang in ("NO", "EN"):
+            if lang == "EN" and c["first_speech_note"]["NO"] :
+                continue
             if c["first_speech"][lang]:
                 lines.append(speech_line(c["first_speech"][lang]))
         lines.append("First mentioned by another character in:")
         for lang in ("NO", "EN"):
             if c["first_mention"][lang]:
                 lines.append(speech_line(c["first_mention"][lang]))
+        for r in c.get("relations", []):
+            lines.append(f"RELATION: {cid} {r['rel']} {r['to']} [{', '.join(r['evidence'])}]")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
+def detect_plays(question, found):
+    q = normalize(question)
+    titled = set()
+    for code, words in TITLE_WORDS.items():
+        for w in words:
+            if w in q:
+                titled.add(code)
+    return titled or {code for code, cid in found}
 
-
-def build_cards():
-    no_by_id = index_by_id(load_json("data/no_cast.json"))
-    en_by_id = index_by_id(load_json("data/en_cast.json"))
-    cards = {}
-    for id_no, id_en in CHAR_MAP.items():
-        no_acts, no_first = speech_stats("NO", id_no)
-        en_acts, en_first = speech_stats("EN", id_en)
-        cards[id_no] = {
-            "id_no": id_no,
-            "id_en": id_en,
-            "no": {
-                "cite": f"CAST-NO-{id_no}",
-                "role": no_by_id[id_no]["role"],
-                "desc": no_by_id[id_no]["desc"],
-            },
-            "en": {
-                "cite": f"CAST-EN-{id_en}",
-                "role": en_by_id[id_en]["role"],
-                "desc": en_by_id[id_en]["desc"],
-            },
-            "speeches_per_act": {"NO": no_acts, "EN": en_acts},
-            "first_speech": {"NO": no_first, "EN": en_first},
-            "first_mention": {
-                "NO": first_mention("NO", id_no, id_no),
-                "EN": first_mention("EN", id_no, id_en),
-            },
-        }
-    return cards
-
-
-def save_cards(cards, path="data/characters.json"):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(cards, f, ensure_ascii=False, indent=2)
-
-
-if __name__ == "__main__":
-    cards = build_cards()
-    save_cards(cards)
-    print(len(cards))
-    for k, c in cards.items():
-        print(k, c["first_speech"], c["first_mention"])
