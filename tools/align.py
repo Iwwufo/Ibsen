@@ -1,7 +1,7 @@
 import json
 import os
 from collections import Counter
-from utils import CHAR_MAP, load_json
+from utils import  load_json
 
 OMITTED_NO = {"1": (217, 218)}
 
