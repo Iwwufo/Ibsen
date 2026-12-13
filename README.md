@@ -1,15 +1,15 @@
 # Ibsen Study Bot
 A retrieval-augmented study assistant for four plays by Henrik Ibsen. It helps students compare the Dano-Norwegian originals with William Archer's English translations and trace a line between the two, with every quote and citation checked against the source text.
-The idea grew out of my internship at the CIS at UiO. The originals are written in Dano-Norwegian, which differs considerably from modern Norwegian and is hard to trace across editions when comparing or building a corpus.
+The idea grew out of my internship at the Centre for Ibsen Studies (CIS), University of Oslo. The originals are written in Dano-Norwegian, which differs considerably from modern Norwegian and is hard to trace across editions.
 
 ## What it does
-The aim is to assist with the learning process but do not restraint the brainstorming process and learning language of the students or anyone use it for the academic purpose.
+This is a guidance-only study assistant. It gives hints, guiding questions and pointers to passages, and leaves the analysis to the student.
 - Answers only from retrieved passages; says "not found" when the evidence is missing.
 - Traces a line between the original and the translation and points at differences without explaining them.
-- Verifies every quote and citation code it produces and appends a WARNING when it cannot.
+- Checks the quotes and citation codes it produces against the source text and appends a WARNING when it cannot find them (see Limitations).
 
 ## Plays
-The corpus limits only at 4 famous plays of Ibsen: A Doll's House (Et dukkehjem), Ghosts (Gengangere), Hedda Gabler, The Master Builder (Bygmester Solness)
+The corpus covers four of Ibsen's best-known plays: A Doll's House (Et dukkehjem), Ghosts (Gengangere), Hedda Gabler and The Master Builder (Bygmester Solness).
 
 ## How it works
 1. Parse the TEI XML into speeches (original and translation)
@@ -22,7 +22,7 @@ The corpus limits only at 4 famous plays of Ibsen: A Doll's House (Et dukkehjem)
 - Quote check is a substring match; partial sentences pass.
 - Unprefixed or unquoted citations are not checked.
 - Model output varies between runs.
-- BM25 retrieval is weak for broad "why" questions; names that appear everywhere add noise. This can affect when user wants to explore more about the plots and high emotional peak of the plays
+- BM25 retrieval is weak for broad "why" questions and for questions about the emotional high points of a play; names that appear everywhere add noise.
 - English files contain digitisation gaps; those pairs carry a note and are never reported as translator omissions.
 - Cast list descriptions were edited by hand for clarity; the original text is kept in `desc_src`.
 - Retrieval is lexical: ambiguous words match the wrong sense (example: "what did Nora call Torvald?" vs "what terms of address does Nora use for Helmer?").
@@ -41,7 +41,7 @@ The corpus limits only at 4 famous plays of Ibsen: A Doll's House (Et dukkehjem)
 
 ## Sources and licences
 - Norwegian originals: *Henrik Ibsens skrifter* (HIS), University of Oslo, TEI XML. The four files used are Hovedtekst editions marked © CC BY-NC 4.0.
-- English translations: William Archer's translations, taken from The Multilingual Ibsen, Virtual Ibsen Centre, University of Oslo (https://www.hf.uio.no/is/english/services/virtual-ibsen-centre/multilingual/). Archer is used for all four plays so that the comparison is consistent, and licence not stated in the file header.
+- English translations: William Archer's translations, taken from The Multilingual Ibsen, Virtual Ibsen Centre, University of Oslo (https://polyglotta.uio.no/index.php?page=library&bid=10). Archer is used for all four plays so that the comparison is consistent, and licence not stated in the file header.
 - The source XML files and the data derived from them are not included in this repository.
 - This is a student project and is not affiliated with the University of Oslo.
 
