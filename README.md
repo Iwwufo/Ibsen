@@ -46,7 +46,7 @@ The corpus limits only at 4 famous plays of Ibsen: A Doll's House (Et dukkehjem)
 - This is a student project and is not affiliated with the University of Oslo.
 
 ## Evaluation
-18 hand-written questions, one run, reviewed by hand. The verifier flagged 0 of 18. By manual review N were fully satisfactory and M partial (a retrieval miss, ...). This is a smoke test, not a benchmark, and model output varies.
+18 hand-written questions, one run, reviewed by hand. The verifier flagged 0 of 18. I wrote 18 questions by hand and ran them through the bot. By manual review, 15 answers were fully satisfactory and 3 were partial (for example, a retrieval miss on a broad "why" question). The quote and citation checker flagged none of the 18 answers. I made a few small fixes after this run and did not re-score them. This is a smoke test, not a benchmark: the questions are few, I wrote and judged them myself, and model output varies between runs.
 
 ## Tips for asking
 - Name the play and the character. Use concrete words from the text.
